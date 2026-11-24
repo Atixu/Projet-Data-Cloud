@@ -1,0 +1,39 @@
+# ---------- Secrets : ne JAMAIS committer ----------
+.env
+*.env
+!.env.example
+*service-account*.json
+*credentials*.json
+gcp-key*.json
+client_secret*.json
+application_default_credentials.json
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# ---------- Jupyter / Colab ----------
+.ipynb_checkpoints/
+
+# ---------- Données locales (mode fallback) ----------
+data/*
+!data/.gitkeep
+
+# ---------- Sorties volumineuses ----------
+# Les figures PNG et tables CSV sont versionnées (livrables) ;
+# les modèles sérialisés et les HTML interactifs lourds ne le sont pas.
+outputs/models/*
+!outputs/models/.gitkeep
+
+# ---------- IDE / OS ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

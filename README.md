@@ -391,6 +391,18 @@ Voir [`screenshots/README.md`](screenshots/README.md).
 **Console BigQuery : dataset `openf1_analytics` avec les couches `raw_*`, `clean_*` et `ml_*`**
 ![Explorateur BigQuery](screenshots/bigquery/01_bq_explorer_dataset.png)
 
+**Dataset `openf1_analytics` : région EU, expiration Sandbox 60 jours**
+![Détails du dataset](screenshots/bigquery/02_bq_dataset_details.png)
+
+**Zone brute → zone propre : typage effectué par le SQL de l'étape 2**
+
+| `raw_laps` : tout en STRING + métadonnées d'ingestion | `clean_laps` : colonnes typées et enrichies |
+|---|---|
+| ![Schéma raw_laps](screenshots/bigquery/03_bq_schema_raw_laps.png) | ![Schéma clean_laps](screenshots/bigquery/05_bq_schema_clean_laps.png) |
+
+**Aperçu de `clean_laps` : jointure avec les relais (composé, tour de sortie des stands)**
+![Aperçu clean_laps](screenshots/bigquery/06_bq_preview_clean_laps.png)
+
 **Table `raw_laps` : 4 827 lignes, région EU, clustering sur `session_key`**
 ![Détails raw_laps](screenshots/bigquery/04_bq_details_raw_laps.png)
 
@@ -402,6 +414,12 @@ Voir [`screenshots/README.md`](screenshots/README.md).
 
 **Résultats du clustering réinsérés dans BigQuery (`ml_stint_clusters` ⨝ `clean_stints`)**
 ![Clusters ML dans BigQuery](screenshots/bigquery/11_bq_ml_clusters.png)
+
+**Graphique natif BigQuery sur les résultats de la requête de dégradation**
+![Graphique BigQuery](screenshots/bigquery/09_bq_graphique_resultats.png)
+
+**Historique des jobs : chargements (`LOAD`) et transformations SQL (`QUERY`) lancés depuis Colab**
+![Historique des jobs](screenshots/bigquery/10_bq_historique_jobs.png)
 
 ---
 

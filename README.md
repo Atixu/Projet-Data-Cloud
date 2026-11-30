@@ -453,6 +453,16 @@ Voir [`screenshots/README.md`](screenshots/README.md).
 **Labels de clusters relus depuis BigQuery (`ml_stint_clusters` ⨝ `clean_stints`)**
 ![Résultats ML dans BigQuery](screenshots/colab/14c_colab_ml_resultats_bigquery.png)
 
+**Pipeline complet (notebook `00_pipeline_complet`) : les 4 étapes enchaînées en moins d'une minute**
+(extraction ignorée car déjà chargée, traitement SQL, figures, ML)
+![Exécution complète](screenshots/colab/15_colab_execution_complete.png)
+
+**Dépôt GitHub et intégration continue : tests hors-ligne au vert à chaque push (workflow `tests`)**
+
+| Page du dépôt | GitHub Actions |
+|---|---|
+| ![Dépôt GitHub](screenshots/github_depot.png) | ![GitHub Actions](screenshots/github_actions.png) |
+
 > 🕒 Les captures de la **console BigQuery** ont été prises après le chargement batch (4 GP 2024), avant
 > l'exécution du speed layer : `raw_laps` y affiche 4 827 lignes et la requête sur les clusters reflète la
 > version à 4 GP. Les captures **Colab** des notebooks `01` à `04` montrent l'état à 5 GP. Dans le notebook

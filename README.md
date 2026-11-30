@@ -391,6 +391,15 @@ Voir [`screenshots/README.md`](screenshots/README.md).
 **Console BigQuery : dataset `openf1_analytics` avec les couches `raw_*`, `clean_*` et `ml_*`**
 ![Explorateur BigQuery](screenshots/bigquery/01_bq_explorer_dataset.png)
 
+**Requêtes SQL exécutées dans la console BigQuery**
+
+| Dégradation par composé et circuit (`clean_stints`) | Synthèse pilotes, GP de Grande-Bretagne (`clean_driver_summary`) |
+|---|---|
+| ![Requête dégradation](screenshots/bigquery/07_bq_requete_degradation.png) | ![Requête pilotes](screenshots/bigquery/08_bq_requete_pilotes.png) |
+
+**Résultats du clustering réinsérés dans BigQuery (`ml_stint_clusters` ⨝ `clean_stints`)**
+![Clusters ML dans BigQuery](screenshots/bigquery/11_bq_ml_clusters.png)
+
 ---
 
 ## 12. Limites et pistes d'amélioration

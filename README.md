@@ -388,6 +388,18 @@ Voir [`screenshots/README.md`](screenshots/README.md).
 **Extraction batch depuis Colab : chargement des tables `raw_*` dans BigQuery**
 ![Extraction batch](screenshots/colab/05_colab_extraction_batch.png)
 
+**Sessions ciblées via l'API OpenF1 (notebook `01_extraction_openf1`)**
+![Sessions OpenF1](screenshots/colab/04_colab_sessions_openf1.png)
+
+**Speed layer : micro-batchs incrémentaux sur la session la plus récente, chargés dans BigQuery**
+![Speed layer](screenshots/colab/06_colab_speed_layer.png)
+
+**Contrôle des tables brutes et répartition batch / speed dans `raw_laps`**
+
+| Volumes des tables `raw_*` | Lots d'ingestion (`_ingest_mode`, `_batch_id`) |
+|---|---|
+| ![Tables raw](screenshots/colab/07_colab_tables_raw.png) | ![Batch vs speed](screenshots/colab/07b_colab_batch_vs_speed.png) |
+
 **Console BigQuery : dataset `openf1_analytics` avec les couches `raw_*`, `clean_*` et `ml_*`**
 ![Explorateur BigQuery](screenshots/bigquery/01_bq_explorer_dataset.png)
 

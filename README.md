@@ -391,6 +391,9 @@ Voir [`screenshots/README.md`](screenshots/README.md).
 **Console BigQuery : dataset `openf1_analytics` avec les couches `raw_*`, `clean_*` et `ml_*`**
 ![Explorateur BigQuery](screenshots/bigquery/01_bq_explorer_dataset.png)
 
+**Table `raw_laps` : 4 827 lignes, région EU, clustering sur `session_key`**
+![Détails raw_laps](screenshots/bigquery/04_bq_details_raw_laps.png)
+
 **Requêtes SQL exécutées dans la console BigQuery**
 
 | Dégradation par composé et circuit (`clean_stints`) | Synthèse pilotes, GP de Grande-Bretagne (`clean_driver_summary`) |

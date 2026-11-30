@@ -222,7 +222,8 @@ volontairement ; le pipeline peut les ajouter sans modification (`endpoints=`).
    - `GCP_PROJECT_ID` : votre identifiant de projet (ou le secret Colab `GCP_PROJECT_ID`).
 4. *Exécution → Tout exécuter*. Une fenêtre Google demande l'autorisation d'accès : c'est
    `authenticate_user()`.
-5. Durée indicative : environ 3 à 5 minutes pour 4 GP, la limite étant le rate-limit OpenF1.
+5. Durée indicative : environ 3 à 5 minutes pour 4 GP au premier lancement, la limite étant le rate-limit
+   OpenF1. Les relances suivantes ne prennent que 1 à 2 minutes : les GP déjà chargés sont ignorés.
 
 | Notebook | Contenu |
 |---|---|
@@ -269,15 +270,24 @@ types mixtes (ex. `gap_to_leader` = `22.457` ou `"+1 LAP"`) ou aux colonnes enti
 est fait à l'étape 2. Les doublons créés par les relectures sont éliminés en aval :
 `QUALIFY ROW_NUMBER() OVER (... ORDER BY _ingested_at DESC) = 1`.
 
-**Exécution réelle dans Google Colab → BigQuery** (GP 2024 de Bahreïn, d'Espagne, de Grande-Bretagne et des Pays-Bas) :
+**Exécution réelle dans Google Colab → BigQuery** : **5 GP** chargés par les deux couches.
+
+| Couche | GP | Lot (`_batch_id`) | Tours (`raw_laps`) |
+|---|---|---|---:|
+| **Batch** | Bahreïn, Espagne, Grande-Bretagne, Pays-Bas **2024** | 1 lot | 4 827 |
+| **Speed** | **Qatar 2026** (Lusail), session la plus récente au moment de l'exécution | 2 micro-batchs | 1 135 + 39 |
+
+Le 2ᵉ micro-batch relit la fenêtre de recouvrement de 3 minutes : ses 39 tours sont des doublons volontaires,
+éliminés à l'étape 2 (6 001 tours bruts → 5 962 tours dédoublonnés). Les données du speed layer traversent
+ensuite tout le pipeline (traitement, visualisations, ML), comme dans une architecture lambda.
 
 | Table | Lignes | Table | Lignes |
 |---|---:|---|---:|
-| `raw_sessions` | 4 | `raw_pit` | 156 |
-| `raw_meetings` | 25 | `raw_weather` | 611 |
-| `raw_drivers` | 80 | `raw_position` | 2 234 |
-| `raw_laps` | 4 827 | `raw_race_control` | 372 |
-| `raw_stints` | 236 | `raw_session_result` | 80 |
+| `raw_sessions` | 5 | `raw_pit` | 199 |
+| `raw_meetings` | 25 | `raw_weather` | 758 |
+| `raw_drivers` | 102 | `raw_position` | 2 928 |
+| `raw_laps` | 6 001 | `raw_race_control` | 510 |
+| `raw_stints` | 362 | `raw_session_result` | 80 |
 
 ---
 
@@ -301,8 +311,14 @@ Les tables propres et de features sont **réinsérées dans BigQuery** (`CREATE 
 Sans BigQuery, la même logique est exécutée en pandas (`transform_local`) avec les mêmes tables et les mêmes
 colonnes.
 
-**Résultat sur les 4 GP** : 4 827 tours dédoublonnés, dont **4 219 tours propres**, et 236 relais
-(207 exploitables pour le ML).
+**Résultat sur les 5 GP** : 5 962 tours dédoublonnés, dont **5 227 tours propres**, et 299 relais
+(269 exploitables pour le ML).
+
+> 🔎 **Exemple de valeur aberrante traitée** : au GP du Qatar 2026, le capteur a renvoyé deux relevés de
+> température de piste à **0 °C** au milieu d'une course à environ 29 °C. Le garde-fou de `04_clean_weather.sql`
+> les écarte et les tours concernés reprennent le dernier relevé valide. Sans ce filtre, ces deux points
+> faussaient la température moyenne de plusieurs relais et dégradaient nettement le clustering
+> (K-Means : k = 6 et silhouette 0,27 avant correction, contre k = 2 et silhouette 0,35 après).
 
 ---
 
@@ -313,9 +329,10 @@ Toutes les figures ci-dessous sont **générées par le code** à partir des tab
 
 | | |
 |---|---|
-| **Stratégies pneumatiques** : un relais = un segment ; le GP de Grande-Bretagne 2024 montre le passage aux intermédiaires sous la pluie<br>![](outputs/figures/01_strategie_pneus_9558.png) | **Distribution des temps au tour** (tours propres, top 10)<br>![](outputs/figures/02_distribution_temps_tour_9472.png) |
+| **Stratégies pneumatiques** : un relais = un segment ; le GP de Grande-Bretagne 2024 montre le passage aux intermédiaires sous la pluie<br>![](outputs/figures/01_strategie_pneus_9558.png) | **Stratégies pneumatiques, GP du Qatar 2026** (données du speed layer) : MEDIUM puis HARD pour la quasi-totalité du plateau<br>![](outputs/figures/01_strategie_pneus_11428.png) |
+| **Distribution des temps au tour** (tours propres, top 10)<br>![](outputs/figures/02_distribution_temps_tour_9472.png) | **Tableau de synthèse pilotes**<br>![](outputs/figures/06_synthese_pilotes_9472.png) |
 | **Dégradation nette par composé** : écart au début du relais, GP secs uniquement<br>![](outputs/figures/03_degradation_pneus.png) | **Impact météo** : température de piste et rythme, tendance par GP<br>![](outputs/figures/04_impact_meteo.png) |
-| **Arrêts aux stands par écurie**<br>![](outputs/figures/05_arrets_stands_ecuries.png) | **Tableau de synthèse pilotes**<br>![](outputs/figures/06_synthese_pilotes_9472.png) |
+| **Arrêts aux stands par écurie** (toutes sessions confondues)<br>![](outputs/figures/05_arrets_stands_ecuries.png) | |
 
 Graphiques interactifs plotly : `outputs/figures/07_evolution_temps_tour_<session>.html`.
 Tableaux : `outputs/tables/synthese_pilotes_<session>.csv`.
@@ -340,15 +357,21 @@ métriques : [`outputs/tables/ml_metrics.json`](outputs/tables/ml_metrics.json)
 
 | Modèle | MAE (s) | RMSE (s) | R² |
 |---|---:|---:|---:|
-| Baseline (prédire la moyenne) | 7,636 | - | - |
-| Régression linéaire | 0,536 | 0,769 | 0,990 |
-| Random Forest | 0,564 | 0,771 | 0,990 |
-| **Gradient Boosting** | **0,486** | **0,658** | **0,993** |
+| Baseline (prédire la moyenne) | 7,351 | - | - |
+| Régression linéaire | 0,567 | 0,818 | 0,989 |
+| Random Forest | 0,689 | 0,959 | 0,986 |
+| **Gradient Boosting** | **0,509** | **0,757** | **0,991** |
 
-*(3 305 tours en entraînement, 914 en test, 4 GP 2024 — exécution Colab avec `STORAGE_BACKEND=bigquery`.)* La **MAE** est la métrique à retenir. Le R² est
-gonflé par les écarts entre circuits (médiane d'environ 76 s à Zandvoort contre environ 97 s à Bahreïn), que la
-variable circuit explique à elle seule. Avec une erreur moyenne d'environ 0,5 s, le modèle capture surtout
-l'effet circuit, l'effet carburant et l'usure des pneus.
+*(4 109 tours en entraînement, 1 118 en test, 5 GP ; exécution Colab avec `STORAGE_BACKEND=bigquery`.
+Chiffres de référence : [`ml_metrics.json`](outputs/tables/ml_metrics.json). Les notebooks `02` à `04`
+enregistrés ont été exécutés juste avant la correction du filtre météo et affichent des valeurs très proches.)*
+
+La **MAE** est la métrique à retenir. Le R² est gonflé par les écarts entre circuits (médiane d'environ 76 s à
+Zandvoort contre environ 97 s à Bahreïn), que la variable circuit explique à elle seule. Le graphique
+d'importance le confirme : `session_total_laps` pèse 85 % dans le Random Forest, car chaque GP a un nombre de
+tours différent et cette variable joue en pratique le rôle d'**identifiant du circuit** (ce n'est pas une fuite
+de la cible). Avec une erreur moyenne d'environ 0,5 s, le modèle capte surtout l'effet circuit, puis la
+température de piste, l'effet carburant et l'usure des pneus.
 
 | | | |
 |---|---|---|
@@ -358,14 +381,17 @@ l'effet circuit, l'effet carburant et l'usure des pneus.
 - **Variables standardisées** : rythme relatif, dégradation (s/tour), régularité (écart-type), longueur,
   âge des pneus au départ, température de piste.
 - **K-Means** : k testé de 2 à 6. Le meilleur score de silhouette est obtenu pour **k = 2**
-  (silhouette 0,31).
+  (silhouette 0,35).
 - **DBSCAN** : `eps` choisi sur la courbe des distances au k-ième voisin en maximisant la silhouette.
-  Résultat : **2 clusters**, 16 % de bruit, silhouette hors bruit 0,35.
+  Résultat : **2 clusters**, 14 % de bruit, silhouette hors bruit 0,38.
 
 | Cluster K-Means | Relais | Dégradation | Longueur | Âge des pneus au départ | Composé majoritaire | Interprétation |
 |---|---:|---:|---:|---:|---|---|
-| 0 | 180 | 0,030 s/tour | 23 tours | neufs | HARD | relais longs de gestion, sur pneus neufs |
-| 1 | 27 | 0,059 s/tour | 15 tours | ~3 tours | SOFT | relais courts et agressifs, souvent sur pneus déjà utilisés |
+| 0 | 242 | 0,027 s/tour | 22 tours | neufs | HARD | relais « standard » de gestion, sur pneus neufs |
+| 1 | 27 | 0,059 s/tour | 15 tours | ~3 tours | SOFT (100 %) | relais courts et agressifs, sur pneus déjà utilisés |
+
+Le profil « agressif » (27 relais) est **stable** : il ressort à l'identique avec 4 GP ou 5 GP. Les numéros
+de clusters, eux, sont arbitraires et peuvent s'inverser d'une exécution à l'autre.
 
 | | | |
 |---|---|---|
@@ -427,6 +453,12 @@ Voir [`screenshots/README.md`](screenshots/README.md).
 **Labels de clusters relus depuis BigQuery (`ml_stint_clusters` ⨝ `clean_stints`)**
 ![Résultats ML dans BigQuery](screenshots/colab/14c_colab_ml_resultats_bigquery.png)
 
+> 🕒 Les captures de la **console BigQuery** ont été prises après le chargement batch (4 GP 2024), avant
+> l'exécution du speed layer : `raw_laps` y affiche 4 827 lignes et la requête sur les clusters reflète la
+> version à 4 GP. Les captures **Colab** des notebooks `01` à `04` montrent l'état à 5 GP. Dans le notebook
+> `01` enregistré, la cellule du speed layer (§ 1.3) est volontairement vide : elle n'a pas été relancée pour
+> ne pas recharger la session, et son exécution est prouvée par la capture `06_colab_speed_layer.png`.
+
 **Console BigQuery : dataset `openf1_analytics` avec les couches `raw_*`, `clean_*` et `ml_*`**
 ![Explorateur BigQuery](screenshots/bigquery/01_bq_explorer_dataset.png)
 
@@ -473,6 +505,13 @@ Voir [`screenshots/README.md`](screenshots/README.md).
   (≈ 0,03 à 0,06 s/tour) affinerait la mesure de la dégradation.
 - **Volume** : passer à `car_data` / `location` (télémétrie à environ 4 Hz) ferait pleinement jouer BigQuery et
   `bigframes`.
+- **Deux saisons mélangées** : le batch porte sur 2024 et le speed layer a ramené le GP du Qatar **2026**,
+  disputé avec le nouveau règlement technique. Les comparaisons entre GP restent valables à l'intérieur d'une
+  course, mais les écuries changent de nom d'une saison à l'autre (« RB » puis « Racing Bulls », « Kick Sauber »
+  puis « Audi ») et de nouvelles équipes apparaissent (Cadillac). Une table de correspondance des écuries, ou un
+  filtre `year` dans `08_ml_features.sql`, permettrait d'isoler une saison.
+- **Clustering** : la silhouette (0,35) reste modérée ; hormis le profil « agressif », les relais forment un
+  continuum plutôt que des groupes nets.
 - **BigQuery ML** : les mêmes modèles pourraient être entraînés en SQL (`CREATE MODEL … OPTIONS(model_type='boosted_tree_regressor')`)
   pour comparaison.
 

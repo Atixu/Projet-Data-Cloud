@@ -1,29 +1,29 @@
 {
   "regression": {
-    "n_train": 3305,
-    "n_test": 914,
-    "baseline_MAE_s (moyenne)": 7.6358,
+    "n_train": 4109,
+    "n_test": 1118,
+    "baseline_MAE_s (moyenne)": 7.351,
     "models": {
       "Régression linéaire": {
-        "MAE_s": 0.5358,
-        "RMSE_s": 0.7691,
-        "R2": 0.9904
+        "MAE_s": 0.567,
+        "RMSE_s": 0.8181,
+        "R2": 0.9894
       },
       "Random Forest": {
-        "MAE_s": 0.5639,
-        "RMSE_s": 0.7708,
-        "R2": 0.9904
+        "MAE_s": 0.6888,
+        "RMSE_s": 0.9594,
+        "R2": 0.9855
       },
       "Gradient Boosting": {
-        "MAE_s": 0.4857,
-        "RMSE_s": 0.6576,
-        "R2": 0.993
+        "MAE_s": 0.5093,
+        "RMSE_s": 0.7567,
+        "R2": 0.991
       }
     },
     "best_model": "Gradient Boosting"
   },
   "clustering": {
-    "n_stints": 207,
+    "n_stints": 269,
     "features": [
       "avg_lap_ratio",
       "deg_s_per_lap",
@@ -34,32 +34,32 @@
     ],
     "kmeans": {
       "silhouette_par_k": {
-        "2": 0.3127,
-        "3": 0.2467,
-        "4": 0.2714,
-        "5": 0.2668,
-        "6": 0.2756
+        "2": 0.3533,
+        "3": 0.2738,
+        "4": 0.2497,
+        "5": 0.2554,
+        "6": 0.2671
       },
       "inertie_par_k": {
-        "2": 1010.99,
-        "3": 818.57,
-        "4": 682.34,
-        "5": 586.97,
-        "6": 520.55
+        "2": 1322.79,
+        "3": 1088.37,
+        "4": 893.88,
+        "5": 758.67,
+        "6": 681.48
       },
       "best_k": 2,
-      "silhouette": 0.3127
+      "silhouette": 0.3533
     },
     "dbscan": {
-      "eps": 1.5085,
+      "eps": 1.5018,
       "min_samples": 10,
       "n_clusters": 2,
-      "bruit_pct": 16.43,
-      "silhouette_hors_bruit": 0.3463
+      "bruit_pct": 14.13,
+      "silhouette_hors_bruit": 0.3775
     },
     "pca_variance_expliquee": [
-      0.2375,
-      0.2271
+      0.2367,
+      0.2236
     ]
   },
   "backend": "bigquery"

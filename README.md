@@ -417,6 +417,16 @@ Voir [`screenshots/README.md`](screenshots/README.md).
 |---|---|
 | ![Stratégie pneus](screenshots/colab/11_colab_visualisations.png) | ![Plotly](screenshots/colab/12_colab_plotly.png) |
 
+**Machine learning (notebook `04_machine_learning`) : entraînement, métriques et écriture des résultats dans BigQuery**
+![Métriques ML](screenshots/colab/13_colab_ml_metriques.png)
+
+| Projection ACP des clusters K-Means | Profils des clusters |
+|---|---|
+| ![Clustering](screenshots/colab/14_colab_ml_clustering.png) | ![Profils](screenshots/colab/14b_colab_ml_profils_clusters.png) |
+
+**Labels de clusters relus depuis BigQuery (`ml_stint_clusters` ⨝ `clean_stints`)**
+![Résultats ML dans BigQuery](screenshots/colab/14c_colab_ml_resultats_bigquery.png)
+
 **Console BigQuery : dataset `openf1_analytics` avec les couches `raw_*`, `clean_*` et `ml_*`**
 ![Explorateur BigQuery](screenshots/bigquery/01_bq_explorer_dataset.png)
 

@@ -400,6 +400,16 @@ Voir [`screenshots/README.md`](screenshots/README.md).
 |---|---|
 | ![Tables raw](screenshots/colab/07_colab_tables_raw.png) | ![Batch vs speed](screenshots/colab/07b_colab_batch_vs_speed.png) |
 
+**Traitement BigQuery (notebook `02_traitement_bigquery`) : exécution des scripts SQL 01 → 08 et tables produites**
+![Transformation SQL](screenshots/colab/08_colab_sql_transformation.png)
+
+**Contrôle qualité : 6 001 tours bruts → 5 962 après dédoublonnage (les 39 relectures du speed layer), dont 5 227 tours propres**
+![Contrôle qualité](screenshots/colab/09_colab_controle_qualite.png)
+
+| Indicateurs F1 calculés en SQL (rythme, dégradation par composé) | Même table lue avec `bigframes` (pandas exécuté côté BigQuery) |
+|---|---|
+| ![Indicateurs relais](screenshots/colab/10_colab_indicateurs_stints.png) | ![bigframes](screenshots/colab/10b_colab_bigframes.png) |
+
 **Console BigQuery : dataset `openf1_analytics` avec les couches `raw_*`, `clean_*` et `ml_*`**
 ![Explorateur BigQuery](screenshots/bigquery/01_bq_explorer_dataset.png)
 

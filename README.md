@@ -410,6 +410,13 @@ Voir [`screenshots/README.md`](screenshots/README.md).
 |---|---|
 | ![Indicateurs relais](screenshots/colab/10_colab_indicateurs_stints.png) | ![bigframes](screenshots/colab/10b_colab_bigframes.png) |
 
+**Visualisation (notebook `03_visualisation`) : figures générées à partir des tables `clean_*` lues dans BigQuery**
+![Génération des figures](screenshots/colab/11a_colab_generation_figures.png)
+
+| Stratégies pneumatiques affichées dans Colab | Graphique plotly interactif |
+|---|---|
+| ![Stratégie pneus](screenshots/colab/11_colab_visualisations.png) | ![Plotly](screenshots/colab/12_colab_plotly.png) |
+
 **Console BigQuery : dataset `openf1_analytics` avec les couches `raw_*`, `clean_*` et `ml_*`**
 ![Explorateur BigQuery](screenshots/bigquery/01_bq_explorer_dataset.png)
 

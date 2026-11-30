@@ -163,7 +163,8 @@ def plot_weather_impact(laps, weather, sessions, out_dir) -> Path:
     puis relation température de piste / rythme relatif, tendance calculée GP par GP
     (une tendance tous circuits confondus mélangerait des effets de circuit)."""
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4.8))
-    keys = sessions.sort_values("date_start")["session_key"].tolist()[:4]
+    # une couleur fixe par GP : jusqu'à len(PALETTE) GP affichés (batch + speed layer)
+    keys = sessions.sort_values("date_start")["session_key"].tolist()[:len(PALETTE)]
     labels = {sk: _session_label(sessions, sk).split(" (")[0] for sk in keys}
     for i, sk in enumerate(keys):
         w = weather[weather["session_key"] == sk].sort_values("weather_time")

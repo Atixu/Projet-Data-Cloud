@@ -291,7 +291,7 @@ Code : [`src/f1pipeline/sql/`](src/f1pipeline/sql) exécuté par [`transform.py`
 | `01_clean_sessions.sql` | `clean_sessions` | `SAFE_CAST` en INT64/TIMESTAMP, durée, dédoublonnage |
 | `02_clean_drivers.sql` | `clean_drivers` | noms normalisés, écurie manquante → `Inconnue`, couleur `#RRGGBB` |
 | `03_clean_pit.sql` | `clean_pit` | durée hors de [0,1 ; 60] s → `NULL` + `is_pit_outlier` |
-| `04_clean_weather.sql` | `clean_weather` | garde-fou physique (température de piste entre -10 et 75 °C), `is_raining` |
+| `04_clean_weather.sql` | `clean_weather` | garde-fou physique : température de piste dans ]0 ; 75] °C (un relevé à 0 °C = coupure du capteur), `is_raining` |
 | `05_clean_laps.sql` | `clean_laps` | dédoublonnage ; jointure **par intervalle** avec les relais (composé, `tyre_age`) ; tour d'entrée aux stands ; **as-of join météo** (dernier relevé avant le tour) ; `race_progress` ; médiane de session (`PERCENTILE_CONT`) ; **`is_clean_lap`** = hors tour 1, hors in/out-lap, entre 90 et 107 % de la médiane (élimine safety car et anomalies) ; `lap_time_ratio` |
 | `06_clean_stints.sql` | `clean_stints` | longueur du relais, âge des pneus en début et fin, rythme moyen, écart-type, **dégradation = pente de la régression durée ~ âge du pneu** (`COVAR_SAMP / VAR_SAMP`), météo moyenne |
 | `07_clean_driver_summary.sql` | `clean_driver_summary` | classement (`session_result`, sinon dernière `position`), points, meilleur tour, rythme, nombre d'arrêts |

@@ -15,6 +15,9 @@ SELECT
   SAFE_CAST(wind_direction AS INT64)      AS wind_direction
 FROM `{{dataset}}.raw_weather`
 WHERE SAFE_CAST(date AS TIMESTAMP) IS NOT NULL
-  -- garde-fou physique contre les valeurs aberrantes
-  AND SAFE_CAST(track_temperature AS FLOAT64) BETWEEN -10 AND 75
+  -- garde-fou physique contre les valeurs aberrantes : un relevé à 0 °C (ou moins) en pleine
+  -- course est une coupure du capteur (ex. GP du Qatar 2026), pas une mesure ; le tour concerné
+  -- reprend alors le dernier relevé valide via l'as-of join de 05_clean_laps.sql
+  AND SAFE_CAST(track_temperature AS FLOAT64) > 0
+  AND SAFE_CAST(track_temperature AS FLOAT64) <= 75
 QUALIFY ROW_NUMBER() OVER (PARTITION BY session_key, date ORDER BY _ingested_at DESC) = 1;

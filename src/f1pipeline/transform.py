@@ -151,7 +151,7 @@ def clean_pit(raw: pd.DataFrame) -> pd.DataFrame:
 
 def clean_weather(raw: pd.DataFrame) -> pd.DataFrame:
     df = raw.assign(session_key=_int(raw["session_key"]), weather_time=_ts(raw["date"]))
-    df = df[df["weather_time"].notna() & _num(df["track_temperature"]).between(-10, 75)]
+    df = df[df["weather_time"].notna() & _num(df["track_temperature"]).gt(0) & _num(df["track_temperature"]).le(75)]
     df = _latest(df, ["session_key", "date"])
     return pd.DataFrame({
         "session_key": df["session_key"], "weather_time": df["weather_time"],

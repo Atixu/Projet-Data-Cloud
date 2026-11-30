@@ -37,3 +37,6 @@ outputs/models/*
 .idea/
 .DS_Store
 Thumbs.db
+
+# ---------- Archives de sorties téléchargées depuis Colab ----------
+outputs_*.zip

@@ -269,7 +269,7 @@ types mixtes (ex. `gap_to_leader` = `22.457` ou `"+1 LAP"`) ou aux colonnes enti
 est fait à l'étape 2. Les doublons créés par les relectures sont éliminés en aval :
 `QUALIFY ROW_NUMBER() OVER (... ORDER BY _ingested_at DESC) = 1`.
 
-**Exécution réelle** (GP 2024 de Bahreïn, d'Espagne, de Grande-Bretagne et des Pays-Bas) :
+**Exécution réelle dans Google Colab → BigQuery** (GP 2024 de Bahreïn, d'Espagne, de Grande-Bretagne et des Pays-Bas) :
 
 | Table | Lignes | Table | Lignes |
 |---|---:|---|---:|
@@ -342,10 +342,10 @@ métriques : [`outputs/tables/ml_metrics.json`](outputs/tables/ml_metrics.json)
 |---|---:|---:|---:|
 | Baseline (prédire la moyenne) | 7,636 | - | - |
 | Régression linéaire | 0,536 | 0,769 | 0,990 |
-| Random Forest | 0,567 | 0,779 | 0,990 |
+| Random Forest | 0,564 | 0,771 | 0,990 |
 | **Gradient Boosting** | **0,486** | **0,658** | **0,993** |
 
-*(3 305 tours en entraînement, 914 en test, 4 GP 2024.)* La **MAE** est la métrique à retenir. Le R² est
+*(3 305 tours en entraînement, 914 en test, 4 GP 2024 — exécution Colab avec `STORAGE_BACKEND=bigquery`.)* La **MAE** est la métrique à retenir. Le R² est
 gonflé par les écarts entre circuits (médiane d'environ 76 s à Zandvoort contre environ 97 s à Bahreïn), que la
 variable circuit explique à elle seule. Avec une erreur moyenne d'environ 0,5 s, le modèle capture surtout
 l'effet circuit, l'effet carburant et l'usure des pneus.
@@ -364,8 +364,8 @@ l'effet circuit, l'effet carburant et l'usure des pneus.
 
 | Cluster K-Means | Relais | Dégradation | Longueur | Âge des pneus au départ | Composé majoritaire | Interprétation |
 |---|---:|---:|---:|---:|---|---|
-| 0 | 27 | 0,059 s/tour | 15 tours | ~3 tours | SOFT | relais courts et agressifs, souvent sur pneus déjà utilisés |
-| 1 | 180 | 0,030 s/tour | 23 tours | neufs | HARD | relais longs de gestion, sur pneus neufs |
+| 0 | 180 | 0,030 s/tour | 23 tours | neufs | HARD | relais longs de gestion, sur pneus neufs |
+| 1 | 27 | 0,059 s/tour | 15 tours | ~3 tours | SOFT | relais courts et agressifs, souvent sur pneus déjà utilisés |
 
 | | | |
 |---|---|---|
@@ -381,6 +381,15 @@ Les prédictions et les labels de clusters sont **réécrits dans BigQuery** (`m
 Le dossier [`screenshots/`](screenshots) contient le **guide détaillé des captures** à réaliser dans Google
 Colab et dans la console BigQuery (datasets, tables, requêtes, graphiques), avec les noms de fichiers attendus.
 Voir [`screenshots/README.md`](screenshots/README.md).
+
+**Authentification Colab et connexion au dataset BigQuery**
+![Authentification Colab](screenshots/colab/03_colab_authentification.png)
+
+**Extraction batch depuis Colab : chargement des tables `raw_*` dans BigQuery**
+![Extraction batch](screenshots/colab/05_colab_extraction_batch.png)
+
+**Console BigQuery : dataset `openf1_analytics` avec les couches `raw_*`, `clean_*` et `ml_*`**
+![Explorateur BigQuery](screenshots/bigquery/01_bq_explorer_dataset.png)
 
 ---
 

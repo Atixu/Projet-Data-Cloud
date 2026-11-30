@@ -28,7 +28,7 @@ data/*
 
 # ---------- Sorties volumineuses ----------
 # Les figures PNG et tables CSV sont versionnées (livrables) ;
-# les modèles sérialisés et les HTML interactifs lourds ne le sont pas.
+# les HTML plotly (légers) aussi ; seuls les modèles sérialisés ne le sont pas.
 outputs/models/*
 !outputs/models/.gitkeep
 
